@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unified School Management & Subscription Portal - Nigus Molla</title>
+<style>
+  * { box-sizing: border-box; font-family: "Times New Roman", Times, serif; }
+  body { margin: 0; padding: 14px; background: #f4f6f9; color: #1f2937; }
+
+  /* Lock Screen */
+  #lock-screen {
+    max-width: 420px;
+    margin: 60px auto;
+    background: #fff;
+    padding: 28px;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    text-align: center;
+  }
+
+  .container { max-width: 1520px; margin: 0 auto; background: #fff; padding: 18px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .banner { background: #fef3c7; border: 1px solid #f59e0b; color: #78350f; padding: 10px 14px; border-radius: 6px; margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+  .header-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 3px; }
+  .field input, .field select { width: 100%; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+  .stat-card { background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; border-radius: 6px; text-align: center; }
+  .stat-val { font-size: 19px; font-weight: bold; color: #0f172a; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  button { padding: 7px 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-success { background: #059669; color: #fff; }
+  .btn-warn { background: #d97706; color: #fff; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-dark { background: #334155; color: #fff; }
+  .table-wrap { overflow-x: auto; max-height: 450px; border: 1px solid #94a3b8; margin-bottom: 30px; }
+  table { width: 100%; border-collapse: collapse; min-width: 1360px; }
+  th, td { border: 1px solid #94a3b8; padding: 5px; text-align: center; font-size: 13px; }
+  th { background: #1e293b; color: #fff; position: sticky; top: 0; z-index: 2; }
+  th.editable-sub { cursor: pointer; background: #1d4ed8; }
+  th.editable-sub:hover { background: #1e40af; }
+  td input, td select { width: 100%; padding: 3px 4px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: center; font-size: 13px; background: #fff; }
+  td input.name-inp { text-align: left; min-width: 140px; }
+  tr.sem-1st { background: #ffffff; }
+  tr.sem-2nd { background: #f8fafc; }
+  tr.sem-ave { background: #eef2ff; font-weight: bold; }
+  .sem-badge { font-weight: bold; display: inline-block; min-width: 34px; }
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 50; }
+  .modal { background: #fff; padding: 20px; border-radius: 8px; max-width: 460px; width: 92%; }
+  .print-header { display: none; text-align: center; margin-bottom: 10px; }
+  .footer-note { margin-top: 15px; font-size: 13px; color: #475569; text-align: center; border-top: 1px solid #e2e8f0; padding-top: 10px; }
+
+  /* Subscription Section Specifics */
+  .sub-section { border-top: 2px solid #cbd5e1; padding-top: 20px; margin-top: 20px; }
+  .key-term { color: #1d4ed8; font-weight: bold; }
+  .pricing-table, .roster-table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; min-width: 600px; }
+  .pricing-table th, .pricing-table td, .roster-table th, .roster-table td { padding: 8px; }
+  .pricing-table th, .roster-table th { background-color: #e2e8f0; color: #0f172a; }
+
+  @media print {
+    .banner, .actions, .no-print, .modal-backdrop, .header-grid, .stats, .sub-section { display: none !important; }
+    .print-header { display: block !important; }
+    body { background: #fff; padding: 0; }
+    .container { box-shadow: none; max-width: 100%; padding: 0; }
+    .table-wrap { max-height: none; overflow: visible; border: none; }
+    table { min-width: 100%; font-size: 11px; }
+    th, td { padding: 3px; border: 1px solid #000; }
+    th { position: static; background: #e2e8f0 !important; color: #000 !important; }
+    td input, td select { border: none; background: transparent; padding: 0; appearance: none; -webkit-appearance: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Password Lock Screen -->
+<div id="lock-screen">
+  <h2>System Access</h2>
+  <p>Enter your password to access the unified school portal.</p>
+  <input type="password" id="password-input" placeholder="Enter password" style="width: 100%; padding: 8px; margin: 10px 0; border: 1px solid #ccc; border-radius: 4px;" onkeydown="if(event.key==='Enter') unlockApp()" />
+  <br />
+  <button class="btn-primary" onclick="unlockApp()" style="width: 100%; padding: 10px;">Unlock / ክፈት</button>
+  <div id="lock-error" style="color: #dc2626; font-weight: bold; margin-top: 10px;"></div>
+</div>
+
+<!-- Main Content (Hidden Initially) -->
+<div class="container" id="main-app" style="display: none;">
+
+  <!-- PART 1: STUDENT ROSTER SYSTEM -->
+  <div class="banner" id="modeBanner">
+    <div>
+      <strong id="modeText">DEMO VERSION (የሞከሪያ ቅጂ): እስከ 100 ተማሪ ብቻ የተፈቀደ ነው።</strong>
+      <div id="keyMsgEn" style="font-size:12px; margin-top:2px;">
+        Demo Version is permitted up to 100 students only. The institute's full permit to get the key they get requires contacting Founder &amp; Owner: Nigus Molla (Accountant and Finance).
+      </div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn-warn" id="activateBtn" onclick="openKeyModal()">Activate / ቁልፍ አስገባ</button>
+      <button class="btn-dark" onclick="openOwnerModal()">Owner Info</button>
+    </div>
+  </div>
+
+  <div class="print-header" id="printHeader">
+    <h2 style="margin:0;" id="printOrg">Eyasu Berhe Comprehensive Secondary School Alamata</h2>
+    <p style="margin:4px 0 0; font-weight:bold;" id="printSub">Roster for Grade 9 - A in 2019 E.C.</p>
+  </div>
+
+  <div class="header-grid">
+    <div class="field">
+      <label>Organization Name</label>
+      <input type="text" id="schoolName" value="Eyasu Berhe Comprehensive Secondary School Alamata" onchange="saveState()">
+    </div>
+    <div class="field">
+      <label>Grade</label>
+      <select id="gradeLevel" onchange="onClassChange()">
+        <option value="9">Grade 9</option>
+        <option value="10">Grade 10</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Section (A - F)</label>
+      <select id="sectionLetter" onchange="onClassChange()">
+        <option value="A">A</option>
+        <option value="B">B</option>
+        <option value="C">C</option>
+        <option value="D">D</option>
+        <option value="E">E</option>
+        <option value="F">F</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Semester (1st / 2nd / Average)</label>
+      <select id="semester" onchange="onSemesterChange()">
+        <option value="1st">First Semester (1st Only)</option>
+        <option value="2nd">Second Semester (2nd Only)</option>
+        <option value="all" selected>Average (1st, 2nd &amp; Ave All)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Academic Year (E.C.)</label>
+      <select id="acadYear" onchange="saveState()"></select>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card"><div>Total Students</div><div class="stat-val" id="stuCount">0 / 100</div></div>
+    <div class="stat-card"><div>Class Avg (<span id="avgModeLabel">Ave</span>)</div><div class="stat-val" id="classAvg">0.0%</div></div>
+    <div class="stat-card"><div>Pass Rate (≥50)</div><div class="stat-val" id="passRate">0.0%</div></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-primary" onclick="addStudent()">+ Add Student / ተማሪ ጨምር</button>
+    <button class="btn-success" onclick="exportCSV()">Export Excel (.csv)</button>
+    <button class="btn-dark" onclick="prepareAndPrint()">Print / ፕሪንት</button>
+    <button class="btn-danger" onclick="clearAll()">Clear All</button>
+  </div>
+
+  <div class="table-wrap">
+    <table id="rosterTable">
+      <thead>
+        <tr id="tableHeadRow"></tr>
+      </thead>
+      <tbody id="rosterBody"></tbody>
+    </table>
+  </div>
+
+  <!-- PART 2: SUBSCRIPTION & SCHOOL REGISTRATION -->
+  <div class="sub-section">
+    <h1>Annual Subscription Pricing &amp; School Roster</h1>
+    <p>
+      Schools pay a single <span class="key-term">annual subscription</span> fee based on their total student enrollment.
+      Select or enter a student count below to see the matching annual fee tier.
+    </p>
+
+    <!-- Annual Pricing Tiers Table -->
+    <h2>Annual Pricing Tiers</h2>
+    <table class="pricing-table">
+      <thead>
+        <tr>
+          <th>Student Count Range</th>
+          <th>Annual Fee (ETB)</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Up to 500 students</td><td>1,000 Birr / year</td><td>Small schools</td></tr>
+        <tr><td>501 – 1,000 students</td><td>2,000 Birr / year</td><td>Up to 1,000 students</td></tr>
+        <tr><td>1,001 – 2,000 students</td><td>5,000 Birr / year</td><td>Medium-large schools</td></tr>
+        <tr><td>2,001 – 4,000 students</td><td>10,000 Birr / year</td><td>Large schools</td></tr>
+        <tr><td>4,001 – 7,000 students</td><td>15,000 Birr / year</td><td>Very large schools</td></tr>
+      </tbody>
+    </table>
+
+    <!-- School Roster & Fee Calculator -->
+    <h2>School Registration &amp; Annual Fee Lookup</h2>
+    <div class="header-grid">
+      <div class="field">
+        <label>School Name</label>
+        <input type="text" id="sub-school-name" placeholder="School Name" />
+      </div>
+      <div class="field">
+        <label>Number of Students</label>
+        <input type="number" id="sub-student-count" placeholder="Number of Students" min="1" oninput="previewFee()" />
+      </div>
+      <div class="field">
+        <label>Academic Year</label>
+        <select id="sub-acad-year"></select>
+      </div>
+      <div class="field" style="display: flex; align-items: flex-end;">
+        <button class="btn-primary" onclick="addSchoolRecord()" style="width: 100%; height: 38px;">Add to Roster</button>
+      </div>
+    </div>
+
+    <p style="font-weight: bold; margin-top: 10px;">
+      Estimated Annual Fee: <span id="fee-preview" class="key-term">—</span>
+    </p>
+
+    <table class="roster-table">
+      <thead>
+        <tr>
+          <th>School Name</th>
+          <th>Students</th>
+          <th>Academic Year</th>
+          <th>Annual Fee (ETB)</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="sub-roster-body"></tbody>
+    </table>
+  </div>
+
+  <div class="footer-note">
+    Created by <strong>Nigus Molla</strong> (Accountant and Finance) — Founder &amp; Owner
+  </div>
+
+</div> <!-- End Container -->
+
+<!-- Modals -->
+<div class="modal-backdrop" id="keyModal">
+  <div class="modal">
+    <h3>Activate Full License</h3>
+    <p style="font-size:13px; line-height:1.45;">
+      The institute's full permit to get the key they get requires contacting the system owner (Founder &amp; Owner: Nigus Molla, Accountant and Finance). Enter license key below:
+    </p>
+    <input type="text" id="keyInput" placeholder="Enter Key (e.g. NIGUS-12-FULL)" style="width:100%; padding:8px; margin:8px 0 12px; border:1px solid #94a3b8; border-radius:4px;">
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-dark" onclick="closeKeyModal()">Cancel</button>
+      <button class="btn-success" onclick="verifyKey()">Activate</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="ownerModal">
+  <div class="modal">
+    <h3>System Ownership</h3>
+    <p><strong>Title:</strong> Founder &amp; Owner</p>
+    <p><strong>Name:</strong> Nigus Molla</p>
+    <p><strong>Specialization:</strong> Accountant and Finance</p>
+    <div style="text-align:right; margin-top:12px;">
+      <button class="btn-primary" onclick="document.getElementById('ownerModal').style.display='none'">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// UPDATE YOUR PASSWORD HERE
+const ACCESS_PASSWORD = "NiguskingMolla@2407";
+
+const DEFAULT_SUBJECTS = [
+  "Tigrigna", "English", "Maths", "Geography", "History", "Biology",
+  "Chemistry", "Physics", "Economics", "ICT", "HPE", "Citizenship"
+];
+const DEMO_LIMIT = 100;
+const VALID_KEYS = ["NIGUS-12-FULL", "NIGUS-OWNER-2019", "ACCOUNTANT-100PLUS"];
+const STORAGE_KEY = "nigus_unified_roster_v1";
+
+let state = {
+  isLicensed: false,
+  schoolName: "Eyasu Berhe Comprehensive Secondary School Alamata",
+  grade: "9",
+  section: "A",
+  semester: "all",
+  acadYear: "2019 E.C.",
+  subjects: [...DEFAULT_SUBJECTS],
+  students: [],
+  subSchools: []
+};
+
+function unlockApp() {
+  const entered = document.getElementById("password-input").value;
+  if (entered === ACCESS_PASSWORD) {
+    document.getElementById("lock-screen").style.display = "none";
+    document.getElementById("main-app").style.display = "block";
+    initAll();
+  } else {
+    document.getElementById("lock-error").textContent = "Incorrect password.";
+  }
+}
+
+function initAll() {
+  populateAcadYears();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+
+  if (!Array.isArray(state.subjects) || state.subjects.length !== 12) {
+    state.subjects = [...DEFAULT_SUBJECTS];
+  }
+
+  if (!Array.isArray(state.students) || state.students.length === 0) {
+    state.students = [
+      {
+        name: "Abdulhay M",
+        sex: "M",
+        age: 16,
+        scores1: [100, 100, 90, 89, 89, 90, 90, 89, 78, 89, 78, 100],
+        scores2: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+      }
+    ];
+  }
+
+  document.getElementById("schoolName").value = state.schoolName;
+  document.getElementById("gradeLevel").value = state.grade;
+  document.getElementById("sectionLetter").value = state.section;
+  document.getElementById("semester").value = state.semester;
+  document.getElementById("acadYear").value = state.acadYear;
+
+  updateLicenseUI();
+  renderHeaders();
+  renderTable();
+  renderSubRoster();
+}
+
+function saveState() {
+  state.schoolName = document.getElementById("schoolName").value;
+  state.grade = document.getElementById("gradeLevel").value;
+  state.section = document.getElementById("sectionLetter").value;
+  state.semester = document.getElementById("semester").value;
+  state.acadYear = document.getElementById("acadYear").value;
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function populateAcadYears() {
+  const select1 = document.getElementById("acadYear");
+  const select2 = document.getElementById("sub-acad-year");
+  select1.innerHTML = "";
+  select2.innerHTML = "";
+  for (let y = 2019; y <= 2040; y++) {
+    select1.innerHTML += `<option value="${y} E.C.">${y} E.C.</option>`;
+    select2.innerHTML += `<option value="${y} E.C.">${y} E.C.</option>`;
+  }
+}
+
+// --- PART 1 LOGIC ---
+
+function onClassChange() { saveState(); }
+function onSemesterChange() { saveState(); renderTable(); }
+
+function updateLicenseUI() {
+  const banner = document.getElementById("modeBanner");
+  const modeText = document.getElementById("modeText");
+  const keyMsgEn = document.getElementById("keyMsgEn");
+  const activateBtn = document.getElementById("activateBtn");
+
+  if (state.isLicensed) {
+    banner.style.background = "#dcfce7"; banner.style.borderColor = "#16a34a"; banner.style.color = "#14532d";
+    modeText.textContent = "FULL LICENSE ACTIVE: Unlimited students enabled (12 Subjects).";
+    keyMsgEn.textContent = "Licensed by Founder & Owner: Nigus Molla (Accountant and Finance).";
+    activateBtn.style.display = "none";
+  } else {
+    banner.style.background = "#fef3c7"; banner.style.borderColor = "#f59e0b"; banner.style.color = "#78350f";
+    modeText.textContent = "DEMO VERSION (የሞከሪያ ቅጂ): እስከ 100 ተማሪ ብቻ የተፈቀደ ነው።";
+    keyMsgEn.textContent = "Demo Version is permitted up to 100 students only. The institute's full permit to get the key they get requires contacting Founder & Owner: Nigus Molla (Accountant and Finance).";
+    activateBtn.style.display = "inline-block";
+  }
+}
+
+function openKeyModal() { document.getElementById("keyModal").style.display = "flex"; }
+function closeKeyModal() { document.getElementById("keyModal").style.display = "none"; }
+
+function verifyKey() {
+  const k = document.getElementById("keyInput").value.trim().toUpperCase();
+  if (VALID_KEYS.includes(k)) {
+    state.isLicensed = true;
+    saveState();
+    updateLicenseUI();
+    updateStats();
+    closeKeyModal();
+    alert("Activated successfully!");
+  } else {
+    alert("Invalid key.");
+  }
+}
+
+function openOwnerModal() { document.getElementById("ownerModal").style.display = "flex"; }
+
+function renderHeaders() {
+  const headRow = document.getElementById("tableHeadRow");
+  headRow.innerHTML = "";
+  ["No.", "Student Name", "Sex", "Age", "Sems"].forEach(t => headRow.innerHTML += `<th>${t}</th>`);
+  state.subjects.forEach((subName, sIdx) => {
+    headRow.innerHTML += `<th class="editable-sub" onclick="editSubjectName(${sIdx})">${subName}</th>`;
+  });
+  ["Total", "Average", "Rank", "Grade", "Del"].forEach(t => headRow.innerHTML += `<th class="${t==='Del'?'no-print':''}">${t}</th>`);
+}
+
+function editSubjectName(sIdx) {
+  const updated = prompt("Edit Subject Name:", state.subjects[sIdx]);
+  if (updated && updated.trim()) {
+    state.subjects[sIdx] = updated.trim();
+    saveState();
+    renderHeaders();
+  }
+}
+
+function addStudent() {
+  if (!state.isLicensed && state.students.length >= DEMO_LIMIT) {
+    alert("Demo limit reached.");
+    openKeyModal();
+    return;
+  }
+  state.students.push({
+    name: "", sex: "M", age: 16,
+    scores1: Array(state.subjects.length).fill(0),
+    scores2: Array(state.subjects.length).fill(0)
+  });
+  saveState();
+  renderTable();
+}
+
+function deleteStudent(idx) { state.students.splice(idx, 1); saveState(); renderTable(); }
+function clearAll() { if(confirm("Clear all?")) { state.students = []; saveState(); renderTable(); } }
+
+function cleanArr(arr) {
+  return state.subjects.map((_, i) => {
+    const n = parseFloat(arr && arr[i]);
+    return isNaN(n) ? 0 : Math.max(0, Math.min(100, n));
+  });
+}
+
+function getLetterGrade(avg) {
+  if (avg >= 85) return "A";
+  if (avg >= 75) return "B";
+  if (avg >= 60) return "C";
+  if (avg >= 50) return "D";
+  return "F";
+}
+
+function calcAllSemesters(stu) {
+  const s1 = cleanArr(stu.scores1);
+  const s2 = cleanArr(stu.scores2);
+  const hasSecondSem = s2.some(v => v > 0);
+
+  const ave = s1.map((v, i) => !hasSecondSem ? "-" : Number(((v + s2[i]) / 2).toFixed(2)));
+  const sum = arr => arr.reduce((a, b) => a + b, 0);
+  const t1 = sum(s1), a1 = t1 / state.subjects.length;
+  const t2 = sum(s2), a2 = t2 / state.subjects.length;
+
+  let tAve = 0, aAve = 0, gAve = "-";
+  if (hasSecondSem) {
+    const numericAve = ave.filter(x => typeof x === "number");
+    tAve = sum(numericAve);
+    aAve = tAve / state.subjects.length;
+    gAve = getLetterGrade(aAve);
+  }
+
+  return { s1, s2, ave, hasSecondSem, t1, a1, g1: getLetterGrade(a1), t2, a2, g2: hasSecondSem ? getLetterGrade(a2) : "-", tAve: hasSecondSem ? tAve : 0, aAve: hasSecondSem ? aAve : 0, gAve };
+}
+
+function computeRanksMap() {
+  const mode = state.semester;
+  const entries = state.students.map((stu, idx) => {
+    const c = calcAllSemesters(stu);
+    let scoreForRank = c.a1;
+    if (mode === "2nd") scoreForRank = c.hasSecondSem ? c.a2 : 0;
+    else if (mode === "all" || mode === "ave") scoreForRank = c.hasSecondSem ? c.aAve : c.a1;
+    return { idx, scoreForRank };
+  });
+
+  entries.sort((a, b) => b.scoreForRank - a.scoreForRank);
+  const rankByIdx = {}; let currentRank = 0; let prevScore = null;
+  entries.forEach((item, pos) => {
+    if (prevScore === null || item.scoreForRank < prevScore) { currentRank = pos + 1; prevScore = item.scoreForRank; }
+    rankByIdx[item.idx] = currentRank;
+  });
+  return rankByIdx;
+}
+
+function updateStats() {
+  const count = state.students.length;
+  document.getElementById("stuCount").textContent = `${count} / ${state.isLicensed ? "Unlimited" : DEMO_LIMIT}`;
+  const mode = state.semester;
+  document.getElementById("avgModeLabel").textContent = mode === "1st" ? "1st Sem" : mode === "2nd" ? "2nd Sem" : "Ave";
+
+  if (count === 0) {
+    document.getElementById("classAvg").textContent = "0.0%";
+    document.getElementById("passRate").textContent = "0.0%";
+    return;
+  }
+
+  let totalValidAvgs = 0, sumAvg = 0, passed = 0;
+  state.students.forEach(stu => {
+    const c = calcAllSemesters(stu);
+    if (mode === "1st") { sumAvg += c.a1; totalValidAvgs++; if(c.a1>=50) passed++; }
+    else if (mode === "2nd") { if(c.hasSecondSem) { sumAvg += c.a2; totalValidAvgs++; if(c.a2>=50) passed++; } }
+    else { if(c.hasSecondSem) { sumAvg += c.aAve; totalValidAvgs++; if(c.aAve>=50) passed++; } else { sumAvg += c.a1; totalValidAvgs++; if(c.a1>=50) passed++; } }
+  });
+
+  document.getElementById("classAvg").textContent = `${totalValidAvgs > 0 ? (sumAvg / totalValidAvgs).toFixed(1) : 0.0}%`;
+  document.getElementById("passRate").textContent = `${totalValidAvgs > 0 ? ((passed / totalValidAvgs) * 100).toFixed(1) : 0.0}%`;
+}
+
+function renderTable() {
+  const tbody = document.getElementById("rosterBody");
+  tbody.innerHTML = "";
+  const mode = state.semester;
+  const rankMap = computeRanksMap();
+
+  state.students.forEach((stu, idx) => {
+    const calc = calcAllSemesters(stu);
+    const visibleSems = mode === "all" ? ["1st", "2nd", "ave"] : [mode];
+    const stuRank = rankMap[idx] || (idx + 1);
+
+    ["1st", "2nd", "ave"].forEach(semType => {
+      if (!visibleSems.includes(semType)) return;
+
+      const tr = document.createElement("tr");
+      tr.className = `sem-${semType}`;
+
+      if (semType === "1st") {
+        tr.innerHTML += `
+          <td rowspan="3">${idx + 1}</td>
+          <td rowspan="3"><input type="text" class="name-inp" value="${escapeAttr(stu.name)}" oninput="state.students[${idx}].name=this.value; saveState();"></td>
+          <td rowspan="3">
+            <select onchange="state.students[${idx}].sex=this.value; saveState();">
+              <option value="M" ${stu.sex==='M'?'selected':''}>M</option>
+              <option value="F" ${stu.sex==='F'?'selected':''}>F</option>
+            </select>
+          </td>
+          <td rowspan="3"><input type="number" value="${stu.age}" oninput="state.students[${idx}].age=this.value; saveState();"></td>
+          <td><span class="sem-badge">1st</span></td>
+        `;
+        state.subjects.forEach((_, sIdx) => tr.innerHTML += `<td><input type="number" value="${calc.s1[sIdx]}" oninput="state.students[${idx}].scores1[${sIdx}]=this.value; saveState(); refreshAll();"></td>`);
+        tr.innerHTML += `<td><b>${calc.t1.toFixed(1)}</b></td><td><b>${calc.a1.toFixed(2)}</b></td><td><b>${stuRank}</b></td><td><b>${calc.g1}</b></td><td rowspan="3" class="no-print"><button class="btn-danger" onclick="deleteStudent(${idx})">✕</button></td>`;
+      } else if (semType === "2nd") {
+        tr.innerHTML += `<td><span class="sem-badge">2nd</span></td>`;
+        state.subjects.forEach((_, sIdx) => tr.innerHTML += `<td><input type="number" value="${calc.s2[sIdx]}" oninput="state.students[${idx}].scores2[${sIdx}]=this.value; saveState(); refreshAll();"></td>`);
+        const tot2 = calc.hasSecondSem ? calc.t2.toFixed(1) : "-";
+        const avg2 = calc.hasSecondSem ? calc.a2.toFixed(2) : "-";
+        tr.innerHTML += `<td><b>${tot2}</b></td><td><b>${avg2}</b></td><td><b>${calc.hasSecondSem ? stuRank : '-'}</b></td><td><b>${calc.hasSecondSem ? calc.g2 : '-'}</b></td>`;
+      } else if (semType === "ave") {
+        tr.innerHTML += `<td><span class="sem-badge">Ave</span></td>`;
+        state.subjects.forEach((_, sIdx) => tr.innerHTML += `<td><b>${calc.ave[sIdx]}</b></td>`);
+        const totAve = calc.hasSecondSem ? calc.tAve.toFixed(1) : "-";
+        const avgAve = calc.hasSecondSem ? calc.aAve.toFixed(2) : "-";
+        tr.innerHTML += `<td><b>${totAve}</b></td><td><b>${avgAve}</b></td><td><b>${calc.hasSecondSem ? stuRank : '-'}</b></td><td><b>${calc.gAve}</b></td>`;
+      }
+      tbody.appendChild(tr);
+    });
+  });
+  updateStats();
+}
+
+function refreshAll() {
+  saveState();
+  renderTable();
+  updateStats();
+}
+
+// --- PART 2 LOGIC ---
+
+function calculateAnnualFee(students) {
+  const count = Number(students);
+  if (!count || count <= 0) return null;
+  if (count <= 500) return 1000;
+  if (count <= 1000) return 2000;
+  if (count <= 2000) return 5000;
+  if (count <= 4000) return 10000;
+  return 15000;
+}
+
+function previewFee() {
+  const count = document.getElementById("sub-student-count").value;
+  const fee = calculateAnnualFee(count);
+  document.getElementById("fee-preview").textContent = fee !== null ? fee.toLocaleString() + " Birr / year" : "—";
+}
+
+function addSchoolRecord() {
+  const nameInput = document.getElementById("sub-school-name");
+  const countInput = document.getElementById("sub-student-count");
+  const yearInput = document.getElementById("sub-acad-year");
+
+  const name = nameInput.value.trim();
+  const students = parseInt(countInput.value, 10);
+  const year = yearInput.value;
+
+  if (!name || isNaN(students) || students <= 0) {
+    alert("Please enter a valid school name and student count.");
+    return;
+  }
+
+  const fee = calculateAnnualFee(students);
+  state.subSchools.push({ name, students, year, fee });
+  saveState();
+  renderSubRoster();
+
+  nameInput.value = "";
+  countInput.value = "";
+  previewFee();
+}
+
+function removeSubRecord(index) {
+  state.subSchools.splice(index, 1);
+  saveState();
+  renderSubRoster();
+}
+
+function renderSubRoster() {
+  const tbody = document.getElementById("sub-roster-body");
+  tbody.innerHTML = "";
+
+  if (state.subSchools.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5">No school records added yet.</td></tr>';
+    return;
+  }
+
+  state.subSchools.forEach((row, idx) => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${escapeHtml(row.name)}</td>
+        <td>${row.students.toLocaleString()}</td>
+        <td>${row.year}</td>
+        <td><b>${row.fee.toLocaleString()} Birr</b></td>
+        <td><button class="btn-danger" onclick="removeSubRecord(${idx})">Delete</button></td>
+      </tr>
+    `;
+  });
+}
+
+function escapeHtml(text) {
+  const div = document.createElement("div");
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function escapeAttr(text) {
+  return String(text || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+}
+
+// Print & Export
+function prepareAndPrint() {
+  saveState();
+  document.getElementById("printOrg").textContent = state.schoolName;
+  window.print();
+}
+
+function exportCSV() {
+  saveState();
+  const rows = [["No.", "Student Name", "Sex", "Age", "Sems", ...state.subjects, "Total", "Average", "Rank", "Grade"].join(",")];
+  state.students.forEach((stu, idx) => {
+    const calc = calcAllSemesters(stu);
+    rows.push([idx+1, `"${stu.name}"`, stu.sex, stu.age, "1st", ...calc.s1, calc.t1, calc.a1, "-", calc.g1].join(","));
+    rows.push(["", "", "", "", "2nd", ...calc.s2, calc.hasSecondSem?calc.t2:"-", calc.hasSecondSem?calc.a2:"-", "-", calc.hasSecondSem?calc.g2:"-"].join(","));
+    rows.push(["", "", "", "", "Ave", ...calc.ave, calc.hasSecondSem?calc.tAve.toFixed(1):"-", calc.hasSecondSem?calc.aAve.toFixed(2):"-", "-", calc.gAve].join(","));
+  });
+  const csvContent = "\uFEFF" + rows.join("\n");
+  const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `Unified_Roster_${state.grade}-${state.section}.csv`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
